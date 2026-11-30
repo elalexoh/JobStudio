@@ -1,0 +1,20 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Senior Angular & Python Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1001?utm_source=linkedin",
+      "location": { "name": "Remote - LATAM" },
+      "updated_at": "2026-11-23T14:00:00Z",
+      "content": "&lt;p&gt;We are looking for a Senior Angular &amp; Python (Flask) Engineer to join our remote LATAM team.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Angular 16+ Signals and RxJS&lt;/li&gt;&lt;li&gt;Python Flask REST APIs&lt;/li&gt;&lt;/ul&gt;"
+    },
+    {
+      "id": 1002,
+      "title": "Frontend Vue.js Developer (US Only)",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/1002",
+      "location": { "name": "Remote" },
+      "updated_at": "2026-11-23T14:00:00Z",
+      "content": "&lt;p&gt;Great Vue 3 role. Must be authorized to work in the US. W2 only, no visa sponsorship.&lt;/p&gt;"
+    }
+  ]
+}

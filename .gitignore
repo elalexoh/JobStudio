@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+output/
+data/jobs_db.json
+*.log
+
+# Netlify
+.netlify/
+
+# OS
+.DS_Store
+Thumbs.db

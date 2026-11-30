@@ -1,0 +1,188 @@
+{
+  "name": "Job Matcher - Frederick Gonzalez (Top 10 Diario 9AM)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "c1f71dfa-0001-4000-8000-000000000001",
+      "name": "Disparador Diario (9:00 AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://remoteok.com/api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1f71dfa-0001-4000-8000-000000000002",
+      "name": "Buscar en RemoteOK",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.arbeitnow.com/api/job-board-api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1f71dfa-0001-4000-8000-000000000003",
+      "name": "Buscar en Arbeitnow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extraer datos de RemoteOK (n8n puede emitir 1 item o un array de items)\nconst rawRemoteOk = [];\ntry {\n  const remoteNodes = $('Buscar en RemoteOK').all();\n  for (const node of remoteNodes) {\n    if (Array.isArray(node.json)) {\n      rawRemoteOk.push(...node.json);\n    } else if (node.json) {\n      rawRemoteOk.push(node.json);\n    }\n  }\n} catch (e) {\n  // Si no se ejecuto previamente el nodo\n}\n\n// Extraer datos de Arbeitnow\nconst rawArbeitnow = [];\ntry {\n  const arbeitNodes = $('Buscar en Arbeitnow').all();\n  for (const node of arbeitNodes) {\n    if (Array.isArray(node.json?.data)) {\n      rawArbeitnow.push(...node.json.data);\n    } else if (Array.isArray(node.json)) {\n      rawArbeitnow.push(...node.json);\n    } else if (node.json) {\n      rawArbeitnow.push(node.json);\n    }\n  }\n} catch (e) {\n  // Si no se ejecuto previamente el nodo\n}\n\nconst allJobs = [];\n\n// 1. Normalizar ofertas de RemoteOK\nfor (const item of rawRemoteOk) {\n  if (!item.position) continue;\n  allJobs.push({\n    title: item.position || '',\n    company: item.company || 'Empresa Confidencial',\n    url: item.apply_url || item.url || '',\n    tags: Array.isArray(item.tags) ? item.tags : [],\n    description: item.description || '',\n    location: item.location || 'Remote (Worldwide)',\n    salary: (item.salary_min && item.salary_min > 0) \n      ? `$${item.salary_min.toLocaleString()} - $${item.salary_max.toLocaleString()} USD` \n      : 'Salario a convenir',\n    date: item.date || new Date().toISOString(),\n    source: 'RemoteOK'\n  });\n}\n\n// 2. Normalizar ofertas de Arbeitnow\nfor (const item of rawArbeitnow) {\n  if (!item.title) continue;\n  allJobs.push({\n    title: item.title || '',\n    company: item.company_name || 'Empresa Confidencial',\n    url: item.url || '',\n    tags: Array.isArray(item.tags) ? item.tags : [],\n    description: item.description || '',\n    location: item.remote ? 'Remote' : (item.location || 'No especificada'),\n    salary: 'Salario a convenir',\n    date: item.created_at ? new Date(item.created_at * 1000).toISOString() : new Date().toISOString(),\n    source: 'Arbeitnow'\n  });\n}\n\n// Skills clave de Frederick Gonzalez\nconst primarySkills = [\n  'python', 'flask', 'django', 'angular', 'vue', 'vuejs', 'vue.js', 'nuxtjs',\n  'laravel', 'php', 'typescript', 'javascript'\n];\n\nconst secondarySkills = [\n  'fullstack', 'full stack', 'full-stack', 'frontend', 'front end', \n  'backend', 'back end', 'rest api', 'restful', 'sass', 'html5', 'css3', 'git'\n];\n\nconst scoredJobs = [];\n\nfor (const job of allJobs) {\n  const fullText = `${job.title} ${(job.tags || []).join(' ')} ${job.description}`.toLowerCase();\n  const titleText = job.title.toLowerCase();\n  const locationText = (job.location || '').toLowerCase();\n\n  // Excluir si requiere estrictamente estar en US o Europa presencial\n  const isUsEuStrict = (locationText.includes('only') || locationText.includes('citizens only') || locationText.includes('us only') || locationText.includes('usa only')) && !locationText.includes('latam') && !locationText.includes('worldwide');\n  if (isUsEuStrict) continue;\n\n  const isWorldwideOrRemote = locationText === '' || \n                              locationText.includes('remote') || \n                              locationText.includes('worldwide') || \n                              locationText.includes('anywhere') || \n                              locationText.includes('latam') || \n                              locationText.includes('latin america') || \n                              locationText.includes('venezuela') || \n                              locationText.includes('caracas');\n\n  if (!isWorldwideOrRemote && !locationText.includes('caracas') && !locationText.includes('venezuela')) {\n    continue;\n  }\n\n  // Algoritmo de afinidad\n  let score = 0;\n  const matchedSkills = [];\n\n  primarySkills.forEach(skill => {\n    if (titleText.includes(skill)) {\n      score += 30;\n      if (!matchedSkills.includes(skill)) matchedSkills.push(skill);\n    } else if (fullText.includes(skill)) {\n      score += 15;\n      if (!matchedSkills.includes(skill)) matchedSkills.push(skill);\n    }\n  });\n\n  secondarySkills.forEach(skill => {\n    if (titleText.includes(skill)) {\n      score += 10;\n      if (!matchedSkills.includes(skill)) matchedSkills.push(skill);\n    } else if (fullText.includes(skill)) {\n      score += 5;\n      if (!matchedSkills.includes(skill)) matchedSkills.push(skill);\n    }\n  });\n\n  if (locationText.includes('caracas') || locationText.includes('venezuela')) {\n    score += 25;\n    matchedSkills.push('📍 Caracas / VE');\n  }\n\n  if (score >= 15 && matchedSkills.length >= 1) {\n    scoredJobs.push({\n      title: job.title,\n      company: job.company,\n      url: job.url,\n      tags: job.tags.slice(0, 5),\n      matchedSkills: matchedSkills,\n      location: job.location,\n      salary: job.salary,\n      score: score,\n      matchPercentage: Math.min(Math.round((score / 60) * 100), 99),\n      source: job.source,\n      date: job.date\n    });\n  }\n}\n\n// Desduplicar\nconst uniqueJobs = [];\nconst seen = new Set();\nfor (const job of scoredJobs) {\n  const key = `${job.title.toLowerCase()}_${job.company.toLowerCase()}`;\n  if (!seen.has(key)) {\n    seen.add(key);\n    uniqueJobs.push(job);\n  }\n}\n\n// Ordenar de mayor a menor afinidad\nuniqueJobs.sort((a, b) => b.score - a.score);\n\n// Tomar el Top 10\nconst top10 = uniqueJobs.slice(0, 10);\n\nreturn top10.map(job => ({ json: job }));"
+      },
+      "id": "c1f71dfa-0001-4000-8000-000000000004",
+      "name": "Filtrar y Puntuar para Frederick",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.all().map(item => item.json);\nconst today = new Date().toLocaleDateString('es-ES', { \n  weekday: 'long', \n  year: 'numeric', \n  month: 'long', \n  day: 'numeric' \n});\n\nlet cardsHtml = '';\n\nif (jobs.length === 0) {\n  cardsHtml = `\n    <div style=\"background:#ffffff; border-radius:10px; padding:30px; text-align:center; color:#64748b; border:1px solid #e2e8f0;\">\n      <p style=\"font-size:16px; margin:0;\">No se encontraron nuevas vacantes en esta ronda. El sistema volverá a rastrear automáticamente a las 9:00 AM.</p>\n    </div>\n  `;\n} else {\n  jobs.forEach((job, index) => {\n    const badges = job.matchedSkills.map(skill => \n      `<span style=\"background-color:#e0f2fe; color:#0369a1; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; margin-right:5px; display:inline-block; margin-bottom:5px;\">${skill}</span>`\n    ).join('');\n\n    cardsHtml += `\n      <div style=\"background-color:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:20px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,0.05);\">\n        <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n          <tr>\n            <td valign=\"top\">\n              <span style=\"background-color:#10b981; color:#ffffff; padding:3px 10px; border-radius:10px; font-size:11px; font-weight:700; text-transform:uppercase;\">\n                #${index + 1} &bull; ${job.matchPercentage}% AFINIDAD\n              </span>\n              <h2 style=\"margin:10px 0 6px 0; font-size:18px; color:#1e293b; font-family:sans-serif;\">\n                <a href=\"${job.url}\" style=\"color:#0f172a; text-decoration:none;\" target=\"_blank\">${job.title}</a>\n              </h2>\n              <p style=\"margin:0 0 10px 0; color:#64748b; font-size:14px; font-family:sans-serif;\">\n                <strong>${job.company}</strong> &bull; 📍 ${job.location} &bull; 💰 ${job.salary}\n              </p>\n              <div style=\"margin-bottom:14px;\">\n                ${badges}\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td>\n              <a href=\"${job.url}\" target=\"_blank\" style=\"display:inline-block; background-color:#2563eb; color:#ffffff; font-weight:600; font-size:13px; text-decoration:none; padding:9px 20px; border-radius:6px; font-family:sans-serif;\">\n                Ver Oferta &amp; Postular &rarr;\n              </a>\n              <span style=\"color:#94a3b8; font-size:12px; margin-left:14px; font-family:sans-serif;\">Portal: ${job.source}</span>\n            </td>\n          </tr>\n        </table>\n      </div>\n    `;\n  });\n}\n\nconst htmlEmail = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Top 10 Ofertas - Frederick Gonzalez</title>\n</head>\n<body style=\"background-color:#f1f5f9; margin:0; padding:20px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\">\n  <div style=\"max-width:680px; margin:0 auto;\">\n    \n    <div style=\"background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius:12px; padding:30px 24px; text-align:center; color:#ffffff; margin-bottom:24px;\">\n      <h1 style=\"margin:0 0 8px 0; font-size:24px; font-weight:700;\">☕ Top 10 Vacantes para Frederick Gonzalez</h1>\n      <p style=\"margin:0; font-size:14px; color:#94a3b8; text-transform:capitalize;\">${today} &bull; 9:00 AM Caracas</p>\n      <div style=\"margin-top:14px;\">\n        <span style=\"font-size:12px; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.2); padding:4px 12px; border-radius:20px;\">\n          Python &bull; Django &bull; Flask &bull; Angular &bull; Vue &bull; Laravel &bull; TypeScript\n        </span>\n      </div>\n    </div>\n\n    ${cardsHtml}\n\n    <div style=\"text-align:center; padding:20px; color:#94a3b8; font-size:12px; font-family:sans-serif;\">\n      <p style=\"margin:0 0 6px 0;\">Automatización creada con <strong>n8n</strong> para el perfil profesional de Frederick Gonzalez.</p>\n      <p style=\"margin:0;\">\n        <a href=\"https://deeply-portfolio.netlify.app\" target=\"_blank\" style=\"color:#2563eb; text-decoration:none;\">Portafolio</a> &bull; \n        <a href=\"https://github.com/elalexoh\" target=\"_blank\" style=\"color:#2563eb; text-decoration:none;\">GitHub</a> &bull; \n        <a href=\"https://linkedin.com/in/fred-dev\" target=\"_blank\" style=\"color:#2563eb; text-decoration:none;\">LinkedIn</a>\n      </p>\n    </div>\n\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    html: htmlEmail,\n    jobsCount: jobs.length,\n    subject: `☕ Top ${jobs.length} Ofertas de Empleo del Día - Frederick Gonzalez`\n  }\n}];"
+      },
+      "id": "c1f71dfa-0001-4000-8000-000000000005",
+      "name": "Generar Plantilla HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "g7.alexander@gmail.com",
+        "toEmail": "g7.alexander@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "c1f71dfa-0001-4000-8000-000000000006",
+      "name": "Enviar Correo a Frederick",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1220,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Disparador Diario (9:00 AM)": {
+      "main": [
+        [
+          {
+            "node": "Buscar en RemoteOK",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Buscar en Arbeitnow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar en RemoteOK": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y Puntuar para Frederick",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar en Arbeitnow": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y Puntuar para Frederick",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar y Puntuar para Frederick": {
+      "main": [
+        [
+          {
+            "node": "Generar Plantilla HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar Plantilla HTML": {
+      "main": [
+        [
+          {
+            "node": "Enviar Correo a Frederick",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Caracas"
+  }
+}

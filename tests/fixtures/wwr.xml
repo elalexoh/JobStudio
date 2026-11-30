@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>We Work Remotely: Full-Stack Programming</title>
+    <item>
+      <title>Acme: Senior Full Stack Developer (Angular / Python)</title>
+      <link>https://weworkremotely.com/remote-jobs/acme-senior-full-stack</link>
+      <pubDate>Mon, 23 Nov 2026 12:00:00 +0000</pubDate>
+      <region>Anywhere in the World</region>
+      <description><![CDATA[<p>Apply directly at https://boards.greenhouse.io/acme/jobs/9999 for Angular and Python Flask.</p>]]></description>
+    </item>
+  </channel>
+</rss>

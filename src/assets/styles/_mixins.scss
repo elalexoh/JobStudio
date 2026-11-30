@@ -1,0 +1,71 @@
+// -----------------------------------------------------------------------------
+// Mixins Reutilizables - Job Matcher Studio
+// -----------------------------------------------------------------------------
+
+@use 'variables' as *;
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Responsive Breakpoints
+@mixin breakpoint-sm {
+  @media (min-width: 640px) { @content; }
+}
+
+@mixin breakpoint-md {
+  @media (min-width: 768px) { @content; }
+}
+
+@mixin breakpoint-lg {
+  @media (min-width: 1024px) { @content; }
+}
+
+@mixin breakpoint-xl {
+  @media (min-width: 1280px) { @content; }
+}
+
+// Estilo Base de Botón
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: $radius-sm;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all $transition-fast;
+  user-select: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Superficie de Tarjeta
+@mixin card-surface {
+  background-color: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  transition: all $transition-normal;
+
+  &:hover {
+    border-color: $color-border-hover;
+    box-shadow: $shadow-md;
+  }
+}

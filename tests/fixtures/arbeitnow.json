@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "slug": "frontend-engineer-vue-3-301",
+      "company_name": "Nordic Web Studio",
+      "title": "Frontend Engineer (Vue 3 / TypeScript)",
+      "description": "<p>Join our international remote team to develop high-performance web applications using Vue 3, Pinia, and TypeScript.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/nordic/frontend-engineer-vue-3-301",
+      "tags": ["vue", "typescript", "frontend", "pinia"],
+      "job_types": ["Full Time"],
+      "location": "Remote",
+      "created_at": 1715503000
+    }
+  ]
+}

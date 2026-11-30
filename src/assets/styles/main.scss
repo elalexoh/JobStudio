@@ -1,0 +1,89 @@
+// -----------------------------------------------------------------------------
+// Manifiesto Principal SCSS - Job Matcher Studio
+// -----------------------------------------------------------------------------
+
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'base';
+
+// Clases Globales de Botones
+.btn {
+  @include btn-base;
+
+  &--primary {
+    background-color: $color-primary;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background-color: $color-primary-hover;
+      transform: translateY(-1px);
+    }
+  }
+
+  &--outline {
+    background-color: transparent;
+    border-color: $color-border;
+    color: $color-text-main;
+
+    &:hover:not(:disabled) {
+      background-color: $color-surface-alt;
+      border-color: $color-border-hover;
+    }
+  }
+
+  &--ghost {
+    background-color: transparent;
+    color: $color-text-muted;
+
+    &:hover:not(:disabled) {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: $color-text-main;
+    }
+  }
+
+  &--success {
+    background-color: $color-success;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background-color: #059669;
+    }
+  }
+
+  &--danger {
+    background-color: $color-danger;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background-color: #dc2626;
+    }
+  }
+
+  &--sm {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+}
+
+// Spinners
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+
+  &--primary {
+    border-color: rgba(37, 99, 235, 0.2);
+    border-top-color: $color-primary;
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

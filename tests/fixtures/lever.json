@@ -1,0 +1,14 @@
+[
+  {
+    "id": "lev-2001",
+    "text": "Senior Full Stack Engineer (Vue 3 + Django)",
+    "hostedUrl": "https://jobs.lever.co/globex/lev-2001",
+    "createdAt": 1795440000000,
+    "categories": {
+      "location": "Remote (Worldwide / LATAM)",
+      "team": "Engineering",
+      "commitment": "Full-time"
+    },
+    "descriptionPlain": "Build scalable web apps with Vue 3, Pinia, TypeScript, and Django."
+  }
+]

@@ -1,0 +1,49 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Redirige todo al index.html para SPA (Vue Router History Mode)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Proxy CORS → GetOnBrd
+[[redirects]]
+  from = "/api/getonbrd/*"
+  to = "https://www.getonbrd.com/api/v0/:splat"
+  status = 200
+  force = true
+  headers = { X-From = "Netlify" }
+
+# Proxy CORS → RemoteOK
+[[redirects]]
+  from = "/api/remoteok/*"
+  to = "https://remoteok.com/api/:splat"
+  status = 200
+  force = true
+
+# Proxy CORS → Arbeitnow
+[[redirects]]
+  from = "/api/arbeitnow/*"
+  to = "https://www.arbeitnow.com/api/:splat"
+  status = 200
+  force = true
+
+# Proxy CORS → Remotive
+[[redirects]]
+  from = "/api/remotive/*"
+  to = "https://remotive.com/api/:splat"
+  status = 200
+  force = true
+
+[functions]
+  directory = "netlify/functions"
+
+[dev]
+  command = "npm run dev"
+  port = 3000
+  targetPort = 3000

@@ -1,0 +1,13 @@
+{
+  "jobs": [
+    {
+      "id": "ash-3001",
+      "title": "Staff Frontend Engineer (TypeScript & Web Components)",
+      "jobUrl": "https://jobs.ashbyhq.com/initech/ash-3001",
+      "location": "Remote - Anywhere",
+      "isRemote": true,
+      "publishedAt": "2026-11-23T12:00:00.000Z",
+      "descriptionHtml": "<p>Lead Web Components architecture using TypeScript and Shadow DOM.</p>"
+    }
+  ]
+}

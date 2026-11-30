@@ -1,0 +1,27 @@
+{
+  "greenhouse": [
+    "gitlab",
+    "remote",
+    "automattic",
+    "canonical",
+    "netlify",
+    "vercel",
+    "supabase",
+    "posthog",
+    "doist"
+  ],
+  "lever": [
+    "bairesdev",
+    "toptal",
+    "nubank",
+    "kavak",
+    "rappi"
+  ],
+  "ashby": [
+    "linear",
+    "replit",
+    "modal",
+    "ramp",
+    "deel"
+  ]
+}

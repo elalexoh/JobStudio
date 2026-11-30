@@ -1,0 +1,25 @@
+{
+  "valid": {
+    "score": 86,
+    "language": "en",
+    "remote_verdict": "LATAM_ELIGIBLE",
+    "red_flags": [],
+    "matched_keywords": ["Angular", "TypeScript", "RxJS", "Python", "Flask"],
+    "missing_keywords": ["NgRx"],
+    "cv_adaptation": {
+      "target_title": "Senior Full Stack Engineer (Angular & Python)",
+      "custom_summary": "Senior Full Stack & Frontend Web Engineer with 7+ years of experience building scalable Angular and Python/Flask platforms.",
+      "prioritized_skills": ["Angular (v14-v18+)", "TypeScript", "RxJS", "Angular Signals", "Python (Flask, Django)"],
+      "experience_bullet_overrides": [
+        {
+          "company": "Orixzone",
+          "bullets": [
+            "Architected and built the initial backend API in Python (Flask) to replace HubSpot CRM with a native database for Gather.",
+            "Designed and implemented a dynamic Theme Manager and standardized reusable Web Components using Angular."
+          ]
+        }
+      ]
+    },
+    "outreach_pitch_3_lines": "Hi Hiring Team, I noticed your Senior Angular & Python opening.\nWith 7+ years building Angular/Web Components and Python/Flask APIs (including replacing HubSpot CRM at Orixzone), I can contribute immediately.\nHappy to share my tailored CV and discuss how I can support your roadmap."
+  }
+}

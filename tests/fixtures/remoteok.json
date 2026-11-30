@@ -1,0 +1,30 @@
+[
+  {
+    "id": "rok-201",
+    "epoch": 1715501000,
+    "date": "2026-05-12T10:00:00Z",
+    "company": "CloudForge Global",
+    "position": "Senior Backend Developer - Python & Django",
+    "tags": ["python", "django", "backend", "api"],
+    "description": "We are seeking an experienced Backend Engineer to join our distributed team. Requires deep knowledge of Python and Django.",
+    "location": "Worldwide",
+    "salary_min": 75000,
+    "salary_max": 95000,
+    "url": "https://remoteok.com/l/rok-201",
+    "apply_url": "https://remoteok.com/apply/rok-201"
+  },
+  {
+    "id": "rok-202",
+    "epoch": 1715502000,
+    "date": "2026-05-12T11:00:00Z",
+    "company": "US Defense Systems",
+    "position": "Software Engineer Python - US Citizens Only",
+    "tags": ["python", "clearance"],
+    "description": "Must hold active US security clearance and reside in the continental US.",
+    "location": "Remote - US Only",
+    "salary_min": 110000,
+    "salary_max": 140000,
+    "url": "https://remoteok.com/l/rok-202",
+    "apply_url": "https://remoteok.com/apply/rok-202"
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "data": [
+    {
+      "id": "gob-101",
+      "type": "job",
+      "links": {
+        "public_url": "https://www.getonbrd.com/jobs/programming/gob-101"
+      },
+      "attributes": {
+        "title": "Desarrollador Full Stack Python y Vue.js",
+        "description_headline": "Buscamos desarrollador para crear aplicaciones web escalables con Python y Vue.",
+        "description": "Requisitos: Experiencia sólida con Python, Django o Flask, y Vue.js. Trabajo 100% remoto en Latinoamérica.",
+        "remote": true,
+        "remote_modality": "fully_remote",
+        "remote_zone": "Latin America",
+        "countries": ["Venezuela", "Colombia", "Argentina"],
+        "min_salary": 2500,
+        "max_salary": 4000,
+        "published_at": 1715500000,
+        "company": {
+          "data": {
+            "attributes": {
+              "name": "TechSol LATAM"
+            }
+          }
+        },
+        "links": {
+          "public_url": "https://www.getonbrd.com/jobs/programming/gob-101"
+        },
+        "tags": {
+          "data": [
+            { "id": "python" },
+            { "id": "vuejs" },
+            { "id": "fullstack" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gob-102",
+      "type": "job",
+      "links": {
+        "public_url": "https://www.getonbrd.com/jobs/programming/gob-102"
+      },
+      "attributes": {
+        "title": "Ingeniero Web PHP Laravel (Presencial)",
+        "description_headline": "Vacante presencial para oficinas corporativas en Caracas.",
+        "description": "Se solicita desarrollador PHP con Laravel para mantenimiento y desarrollo de sistemas internos.",
+        "remote": false,
+        "remote_modality": "no_remote",
+        "country": "Venezuela",
+        "city": "Caracas",
+        "min_salary": 1200,
+        "max_salary": 1800,
+        "published_at": 1715505000,
+        "company": {
+          "data": {
+            "attributes": {
+              "name": "Banca Digital Caracas"
+            }
+          }
+        },
+        "links": {
+          "public_url": "https://www.getonbrd.com/jobs/programming/gob-102"
+        },
+        "tags": {
+          "data": [
+            { "id": "php" },
+            { "id": "laravel" }
+          ]
+        }
+      }
+    }
+  ]
+}
