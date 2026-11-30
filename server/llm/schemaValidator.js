@@ -1,5 +1,5 @@
 /**
- * Extractor y validador estricto de la respuesta JSON estructurada de Gemma.
+ * Extractor y validador estricto de la respuesta JSON estructurada del LLM.
  */
 
 const ALLOWED_VERDICTS = new Set(['LATAM_ELIGIBLE', 'GLOBAL', 'RESTRICTED']);
@@ -27,8 +27,29 @@ export function extractJsonObject(rawContent) {
   return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
 }
 
+function normalizeCvAdaptation(cvAdapt = {}) {
+  const source = cvAdapt && typeof cvAdapt === 'object' ? cvAdapt : {};
+  const overrides = Array.isArray(source.experience_bullet_overrides)
+    ? source.experience_bullet_overrides
+        .filter((o) => o && typeof o.company === 'string' && Array.isArray(o.bullets))
+        .map((o) => ({
+          company: o.company.trim(),
+          bullets: o.bullets.map((b) => String(b).trim()).filter(Boolean)
+        }))
+    : [];
+
+  return {
+    target_title: String(source.target_title || '').trim(),
+    custom_summary: String(source.custom_summary || '').trim(),
+    prioritized_skills: Array.isArray(source.prioritized_skills)
+      ? source.prioritized_skills.map(String)
+      : [],
+    experience_bullet_overrides: overrides
+  };
+}
+
 /**
- * Valida y normaliza el contrato de análisis de Gemma.
+ * Valida y normaliza el contrato de análisis del LLM.
  * @param {object} parsed
  * @returns {object}
  */
@@ -47,31 +68,22 @@ export function validateGemmaAnalysis(parsed) {
     throw new Error(`remote_verdict inválido: ${parsed.remote_verdict}`);
   }
 
-  const cvAdapt = parsed.cv_adaptation || {};
-  const overrides = Array.isArray(cvAdapt.experience_bullet_overrides)
-    ? cvAdapt.experience_bullet_overrides
-        .filter((o) => o && typeof o.company === 'string' && Array.isArray(o.bullets))
-        .map((o) => ({
-          company: o.company.trim(),
-          bullets: o.bullets.map((b) => String(b).trim()).filter(Boolean)
-        }))
-    : [];
+  const lang = parsed.language === 'es' ? 'es' : 'en';
+  const legacyAdapt = parsed.cv_adaptation || null;
+  const cvAdaptationEs = normalizeCvAdaptation(parsed.cv_adaptation_es || legacyAdapt || {});
+  const cvAdaptationEn = normalizeCvAdaptation(parsed.cv_adaptation_en || legacyAdapt || {});
+  const primaryAdaptation = lang === 'es' ? cvAdaptationEs : cvAdaptationEn;
 
   return {
     score: Math.round(rawScore),
-    language: parsed.language === 'es' ? 'es' : 'en',
+    language: lang,
     remote_verdict: verdict,
     red_flags: Array.isArray(parsed.red_flags) ? parsed.red_flags.map(String) : [],
     matched_keywords: Array.isArray(parsed.matched_keywords) ? parsed.matched_keywords.map(String) : [],
     missing_keywords: Array.isArray(parsed.missing_keywords) ? parsed.missing_keywords.map(String) : [],
-    cv_adaptation: {
-      target_title: String(cvAdapt.target_title || '').trim(),
-      custom_summary: String(cvAdapt.custom_summary || '').trim(),
-      prioritized_skills: Array.isArray(cvAdapt.prioritized_skills)
-        ? cvAdapt.prioritized_skills.map(String)
-        : [],
-      experience_bullet_overrides: overrides
-    },
+    cv_adaptation: primaryAdaptation,
+    cv_adaptation_es: cvAdaptationEs,
+    cv_adaptation_en: cvAdaptationEn,
     outreach_pitch_3_lines: String(parsed.outreach_pitch_3_lines || '').trim()
   };
 }

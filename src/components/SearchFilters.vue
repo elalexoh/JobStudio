@@ -25,11 +25,13 @@
           <option value="Remotive">Remotive (Global)</option>
           <option value="Arbeitnow">Arbeitnow (Europa)</option>
           <option value="RemoteOK">RemoteOK</option>
-          <option value="Greenhouse">Greenhouse (ATS)</option>
-          <option value="Lever">Lever (ATS)</option>
-          <option value="Ashby">Ashby (ATS)</option>
-          <option value="We Work Remotely">We Work Remotely</option>
-          <option value="Working Nomads">Working Nomads</option>
+          <template v-if="store.localServerEnabled">
+            <option value="Greenhouse">Greenhouse (ATS)</option>
+            <option value="Lever">Lever (ATS)</option>
+            <option value="Ashby">Ashby (ATS)</option>
+            <option value="We Work Remotely">We Work Remotely</option>
+            <option value="Working Nomads">Working Nomads</option>
+          </template>
         </select>
       </div>
 
@@ -118,6 +120,7 @@
 
       <div style="display: flex; gap: 8px; align-items: center;">
         <button
+          v-if="store.localServerEnabled"
           class="btn btn--primary btn--sm"
           :disabled="store.isPipelineRunning"
           @click="store.runLocalPipeline()"

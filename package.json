@@ -2,7 +2,7 @@
   "name": "job-matcher-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Rastreador local inteligente, scoring de afinidad y gestor de postulaciones para Frederick Gonzalez",
+  "description": "Rastreador inteligente de vacantes, scoring de afinidad y gestor de postulaciones",
   "type": "module",
   "scripts": {
     "dev": "vite",

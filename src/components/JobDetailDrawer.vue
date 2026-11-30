@@ -64,10 +64,10 @@
             </div>
           </div>
 
-          <!-- Panel de Análisis Gemma v2 -->
-          <div v-if="store.selectedJob.gemmaAnalysis || store.selectedJob.id" class="gemma-panel" style="margin: 12px 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;">
+          <!-- Panel de Análisis IA v2 (Solo en Modo Local) -->
+          <div v-if="store.localServerEnabled && (store.selectedJob.gemmaAnalysis || store.selectedJob.id)" class="gemma-panel" style="margin: 12px 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong>🤖 Análisis Gemma ({{ store.selectedJob.state || 'Scraped' }})</strong>
+              <strong>🤖 Análisis IA ({{ store.selectedJob.state || 'Scraped' }})</strong>
               <select
                 v-if="store.selectedJob.id"
                 :value="store.selectedJob.state || 'Scraped'"
@@ -75,7 +75,7 @@
                 style="padding: 4px 8px; border-radius: 6px; border: 1px solid #94a3b8;"
               >
                 <option value="Scraped">Scraped</option>
-                <option value="Scored_by_Gemma">Scored_by_Gemma</option>
+                <option value="Scored_by_Gemma">Evaluada por IA</option>
                 <option value="CV_Adapted">CV_Adapted</option>
                 <option value="Applied">Applied</option>
                 <option value="Outreach_Sent">Outreach_Sent</option>
@@ -94,12 +94,12 @@
               <strong>Keywords faltantes:</strong> {{ store.selectedJob.gemmaAnalysis.missing_keywords.join(', ') }}
             </p>
 
-            <!-- Feedback en vivo de Gemma / Errores -->
+            <!-- Feedback en vivo de IA / Errores -->
             <div v-if="store.isEvaluatingGemma" style="margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; font-size: 0.85rem;">
               <strong>⏳ {{ store.gemmaStatusText }}</strong> ({{ store.gemmaElapsedSec }}s)
             </div>
             <div v-else-if="store.selectedJob.llmError" style="margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-size: 0.85rem;">
-              <strong>❌ Error de Gemma:</strong> {{ store.selectedJob.llmError }}
+              <strong>❌ Error de IA:</strong> {{ store.selectedJob.llmError }}
             </div>
             <div v-else-if="store.selectedJob.pdfError" style="margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 0.85rem;">
               <strong>⚠️ Error compilando PDF:</strong> {{ store.selectedJob.pdfError }}
@@ -111,12 +111,12 @@
             </div>
 
             <details v-if="store.selectedJob.gemmaDebug" style="margin-top: 8px; font-size: 0.8rem;">
-              <summary style="cursor: pointer; color: #475569; font-weight: 600;">🔍 Ver comunicación completa con Gemma (Prompt y Respuesta)</summary>
+              <summary style="cursor: pointer; color: #475569; font-weight: 600;">🔍 Ver comunicación completa con IA (Prompt y Respuesta)</summary>
               <div style="margin-top: 6px; background: #0f172a; color: #e2e8f0; padding: 8px; border-radius: 6px; max-height: 260px; overflow: auto;">
                 <div><strong>Modelo:</strong> {{ store.selectedJob.gemmaDebug.model }} @ {{ store.selectedJob.gemmaDebug.endpoint }}</div>
                 <div style="margin-top: 6px; color: #93c5fd;"><strong>--- PROMPT ENVIADO ---</strong></div>
                 <pre style="white-space: pre-wrap; font-size: 0.75rem; margin: 2px 0 8px 0;">{{ store.selectedJob.gemmaDebug.prompt }}</pre>
-                <div style="color: #86efac;"><strong>--- RESPUESTA CRUDA DE GEMMA ---</strong></div>
+                <div style="color: #86efac;"><strong>--- RESPUESTA CRUDA DE IA ---</strong></div>
                 <pre style="white-space: pre-wrap; font-size: 0.75rem; margin: 2px 0 0 0;">{{ store.selectedJob.gemmaDebug.rawResponse || '(Sin respuesta)' }}</pre>
               </div>
             </details>
@@ -129,10 +129,28 @@
                 :disabled="store.isEvaluatingGemma"
                 @click="store.evaluateJobWithGemma(store.selectedJob)"
               >
-                {{ store.isEvaluatingGemma ? '⏳ Evaluando con Gemma...' : '🤖 Evaluar y Adaptar con Gemma' }}
+                {{ store.isEvaluatingGemma ? '⏳ Evaluando con IA...' : '🤖 Evaluar y Adaptar con IA' }}
               </button>
+              <template v-if="store.selectedJob.cvPdfPaths?.es || store.selectedJob.cvPdfPaths?.en">
+                <a
+                  v-if="store.selectedJob.cvPdfPaths?.es"
+                  :href="store.selectedJob.cvPdfPaths.es"
+                  target="_blank"
+                  class="btn btn--primary btn--sm"
+                >
+                  📄 CV Español (PDF)
+                </a>
+                <a
+                  v-if="store.selectedJob.cvPdfPaths?.en"
+                  :href="store.selectedJob.cvPdfPaths.en"
+                  target="_blank"
+                  class="btn btn--primary btn--sm"
+                >
+                  📄 CV English (PDF)
+                </a>
+              </template>
               <a
-                v-if="store.selectedJob.cvPdfPath"
+                v-else-if="store.selectedJob.cvPdfPath"
                 :href="store.selectedJob.cvPdfPath"
                 target="_blank"
                 class="btn btn--primary btn--sm"
@@ -145,7 +163,7 @@
                 class="btn btn--outline btn--sm"
                 @click="store.compileJobCv(store.selectedJob)"
               >
-                ⚙️ Compilar CV PDF
+                ⚙️ Compilar CV PDF (ES / EN)
               </button>
               <a
                 :href="buildLinkedInSearchUrl(store.selectedJob.company)"

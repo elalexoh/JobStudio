@@ -21,9 +21,17 @@
       </div>
       <p class="section-desc">Copia tus datos con un solo clic para rellenar formularios de empleo sin errores.</p>
 
+      <div v-if="!profile.hasAnyField" class="empty-profile-notice">
+        <span>Aún no has configurado tus datos de contacto en este navegador.</span>
+        <button type="button" class="btn btn--outline btn--sm" @click="store.openConfigModal">
+          ⚙️ Configurar mi perfil
+        </button>
+      </div>
+
       <button 
         type="button" 
         class="btn btn--primary btn-full"
+        :disabled="!profile.hasAnyField"
         @click="copyFullKit"
       >
         📋 Copiar Todo el Bloque de Contacto (1-Click)
@@ -31,16 +39,16 @@
 
       <!-- Botones individuales -->
       <div class="quick-copy-grid">
-        <button type="button" class="btn btn--outline btn--sm" @click="copyField(profile.portfolioUrl, 'Portafolio')">
+        <button type="button" class="btn btn--outline btn--sm" :disabled="!profile.portfolioUrl" @click="copyField(profile.portfolioUrl, 'Portafolio')">
           🌐 Portafolio
         </button>
-        <button type="button" class="btn btn--outline btn--sm" @click="copyField(profile.githubUrl, 'GitHub')">
+        <button type="button" class="btn btn--outline btn--sm" :disabled="!profile.githubUrl" @click="copyField(profile.githubUrl, 'GitHub')">
           🐙 GitHub
         </button>
-        <button type="button" class="btn btn--outline btn--sm" @click="copyField(profile.linkedinUrl, 'LinkedIn')">
+        <button type="button" class="btn btn--outline btn--sm" :disabled="!profile.linkedinUrl" @click="copyField(profile.linkedinUrl, 'LinkedIn')">
           💼 LinkedIn
         </button>
-        <button type="button" class="btn btn--outline btn--sm" @click="copyField(profile.email, 'Email')">
+        <button type="button" class="btn btn--outline btn--sm" :disabled="!profile.email" @click="copyField(profile.email, 'Email')">
           ✉️ Email
         </button>
       </div>
@@ -217,7 +225,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { PROFILE_KIT } from '../constants/profileKit.js';
+import { buildProfileKit } from '../constants/profileKit.js';
 import { 
   generateCoverLetter, 
   generateInterestReason, 
@@ -235,7 +243,7 @@ const props = defineProps({
 });
 
 const store = useJobStore();
-const profile = PROFILE_KIT;
+const profile = computed(() => buildProfileKit(store.config));
 
 const selectedFormat = ref('getonbrd');
 const questionPreset = ref('micro'); // Por defecto 'micro' (< 200 caracteres) para máxima compatibilidad con inputs
@@ -267,7 +275,8 @@ function updateTexts() {
   editableLetter.value = generateCoverLetter(
     { ...props.job, language: currentLang.value },
     selectedFormat.value,
-    companyInput.value
+    companyInput.value,
+    profile.value
   );
   editableInterestReason.value = generateInterestReason(
     { ...props.job, language: currentLang.value },
@@ -314,7 +323,8 @@ function handleFormatChange() {
   editableLetter.value = generateCoverLetter(
     { ...props.job, language: currentLang.value },
     selectedFormat.value,
-    companyInput.value
+    companyInput.value,
+    profile.value
   );
 }
 
@@ -340,16 +350,24 @@ function regenerateLetter() {
 }
 
 async function copyFullKit() {
-  const ok = await copyToClipboard(profile.formattedBlock);
+  if (!profile.value.hasAnyField) {
+    store.showToast('Completa tu perfil en ⚙️ Filtros & Pesos para copiar tus datos.');
+    return;
+  }
+  const ok = await copyToClipboard(profile.value.formattedBlock);
   if (ok) {
     store.showToast('📋 ¡Bloque de contacto copiado al portapapeles!');
   }
 }
 
 async function copyField(value, fieldName) {
+  if (!value) {
+    store.showToast(`Agrega tu ${fieldName} en ⚙️ Filtros & Pesos primero.`);
+    return;
+  }
   const ok = await copyToClipboard(value);
   if (ok) {
-    store.showToast(`✓ Enlace de ${fieldName} copiado.`);
+    store.showToast(`✓ ${fieldName} copiado.`);
   }
 }
 
@@ -392,6 +410,21 @@ async function copyInterestReason() {
   display: flex;
   flex-direction: column;
   gap: $spacing-lg;
+}
+
+.empty-profile-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: $spacing-sm;
+  border-radius: $radius-sm;
+  background-color: #f8fafc;
+  border: 1px dashed $color-border;
+  font-size: 0.8125rem;
+  color: $color-text-muted;
 }
 
 .company-target-bar {

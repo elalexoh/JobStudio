@@ -52,10 +52,11 @@ import ToastNotify from './components/ToastNotify.vue';
 const store = useJobStore();
 
 onMounted(async () => {
-  const synced = await store.syncFromLocalServer();
-  if (!synced || store.jobs.length === 0) {
-    await store.loadJobs();
+  if (store.localServerEnabled) {
+    const synced = await store.syncFromLocalServer();
+    if (synced && store.jobs.length > 0) return;
   }
+  await store.loadJobs();
 });
 </script>
 

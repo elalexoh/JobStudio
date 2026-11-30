@@ -3,6 +3,7 @@ dist/
 .env
 output/
 data/jobs_db.json
+data/master_cv.json
 *.log
 
 # Netlify

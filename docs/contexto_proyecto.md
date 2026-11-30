@@ -88,6 +88,8 @@ Jobs_Studio/
 - `01-local-job-search`: Motor de búsqueda local, algoritmo de afinidad, selector de idioma (3 modos), reglas geográficas VE/exterior, panel de configuración interactivo, componentes Vue 3 (SFC .vue) con SCSS modular, Pinia y seguimiento de postulaciones con Vitest. Integración multi-fuente: Get on Board, Remotive, RemoteOK y Arbeitnow. [Completado e Implementado]
 - `02-auto-apply-assistant`: Asistente de postulación inteligente con generador dinámico de cartas de presentación / pitch adaptados a cada vacante (ES/EN) y kit de copiado 1-Click de datos de contacto. [Completado e Implementado]
 - `03-gemma-cv-pipeline`: Pipeline automatizado v2 con servidor local Node.js (`server/`), ingesta de ATS directos (Greenhouse, Lever, Ashby) y bolsas, compuerta `< 24h` + red flags en descripción, evaluación JSON estructurada con Gemma local (`gemma-4-e4b` vía LM Studio/Ollama), compilador de CV PDF ATS-friendly (`data/master_cv.json` -> Playwright) y máquina de estados en UI Vue 3/Pinia. [Completado e Implementado]
+- `04-public-demo-mode`: Adaptación para despliegue público estático (Netlify) con feature flag `VITE_ENABLE_LOCAL_SERVER`, ocultamiento limpio de controles locales (Gemma/ATS/PDF), badge `"Modo Demo Público"`, eliminación de PII en código cliente, perfil editable con placeholders en `localStorage`, y protección de `data/master_cv.json` en `.gitignore` con plantilla `data/master_cv.example.json`. [Completado e Implementado]
+- `05-bilingual-cv-pdf`: Generación dual de CVs PDF ATS-friendly en Español (`_es.pdf`) e Inglés (`_en.pdf`) con `cv_adaptation_es` y `cv_adaptation_en` desde el LLM, compilación en una sesión Playwright y descarga dual en `JobDetailDrawer.vue`. [Completado e Implementado]
 
 ---
 
@@ -95,9 +97,9 @@ Jobs_Studio/
 
 | Subsistema | Core / Lógica | Adaptadores / Vistas / Endpoints | Tests / Fixtures |
 | :--- | :--- | :--- | :--- |
-| **Configuración & Datos Base** | `server/config/env.js`, `src/constants/defaultConfig.js`, `src/constants/profileKit.js` | `data/master_cv.json`, `data/ats_watchlist.json`, `.env` | `tests/fixtures/gemma_responses.json` |
+| **Configuración & Datos Base** | `server/config/env.js`, `src/constants/runtimeMode.js`, `src/constants/defaultConfig.js`, `src/constants/profileKit.js` | `data/master_cv.example.json`, `data/ats_watchlist.json`, `.env.example`, `src/components/ConfigModal.vue` | `tests/fixtures/gemma_responses.json`, `tests/unit/publicDemoMode.spec.js` |
 | **Pre-Filtro `< 24h` & Red Flags** | `server/filters/preFilter.js`, `src/services/scoringEngine.js` | `server/pipeline/runPipeline.js` | `tests/unit/preFilter.spec.js`, `tests/unit/scoringEngine.spec.js` |
 | **Ingesta ATS & Bolsas** | `server/ingestors/atsIngestor.js`, `server/ingestors/boardsIngestor.js` | `src/services/getOnBrdAdapter.js`, `remotiveAdapter.js`, `arbeitnowAdapter.js`, `remoteOkAdapter.js` | `tests/fixtures/greenhouse.json`, `lever.json`, `ashby.json`, `wwr.xml` |
 | **Cliente Gemma Local** | `server/llm/htmlSanitizer.js`, `server/llm/schemaValidator.js`, `server/llm/gemmaClient.js` | `server/index.js` (`/api/local/pipeline/run`, `/api/local/health`) | `tests/unit/gemmaClient.spec.js` |
-| **Compilador de CV PDF** | `server/cv/templateRenderer.js`, `server/cv/pdfCompiler.js` | `server/index.js` (`/api/local/jobs/:id/compile-cv`, `/output/cv/`) | `tests/unit/cvRenderer.spec.js` |
+| **Compilador de CV PDF** | `server/cv/templateRenderer.js`, `server/cv/pdfCompiler.js` | `server/index.js` (`/api/local/jobs/:id/compile-cv`, `/output/cv/`) | `tests/unit/cvRenderer.spec.js`, `tests/unit/bilingualCv.spec.js` |
 | **Persistencia & UI Vue 3** | `server/db/jobRepository.js`, `src/stores/jobStore.js` | `src/components/SearchFilters.vue`, `JobDetailDrawer.vue`, `JobCard.vue`, `ApplicationAssistant.vue` | `tests/unit/jobStore.spec.js`, `tests/components/JobCard.spec.js` |

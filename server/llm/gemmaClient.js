@@ -9,7 +9,7 @@ STRICT ANTI-HALLUCINATION RULES:
 2. In cv_adaptation.experience_bullet_overrides, ONLY reorder, prioritize, or slightly rephrase the candidate's real bullets from master_cv to highlight relevant ATS keywords.
 3. Candidate location is Caracas, Venezuela (UTC-4, 100% Remote LATAM/Worldwide). Flag any US-only, W2-only, EU-only, or visa-restricted requirement in red_flags and set remote_verdict to "RESTRICTED".
 4. outreach_pitch_3_lines must be maximum 3 concise lines tailored to the company and role.
-5. LANGUAGE MATCHING: Detect the job posting language ("es" for Spanish, "en" for English). Write cv_adaptation (target_title, custom_summary, experience_bullet_overrides) and outreach_pitch_3_lines in THAT SAME LANGUAGE ("es" if the job is in Spanish, "en" if in English).
+5. BILINGUAL CV ADAPTATION: Generate BOTH "cv_adaptation_es" (strictly in Spanish) and "cv_adaptation_en" (strictly in English), each with target_title, custom_summary, prioritized_skills, and experience_bullet_overrides. For "outreach_pitch_3_lines", detect the job posting language ("es" or "en") and write it in THAT SAME LANGUAGE.
 
 REQUIRED JSON SCHEMA:
 {
@@ -19,7 +19,15 @@ REQUIRED JSON SCHEMA:
   "red_flags": ["string"],
   "matched_keywords": ["string"],
   "missing_keywords": ["string"],
-  "cv_adaptation": {
+  "cv_adaptation_es": {
+    "target_title": "string",
+    "custom_summary": "string",
+    "prioritized_skills": ["string"],
+    "experience_bullet_overrides": [
+      { "company": "string", "bullets": ["string"] }
+    ]
+  },
+  "cv_adaptation_en": {
     "target_title": "string",
     "custom_summary": "string",
     "prioritized_skills": ["string"],
@@ -31,7 +39,7 @@ REQUIRED JSON SCHEMA:
 }`;
 
 /**
- * Cliente OpenAI-compatible para Gemma local (LM Studio / Ollama).
+ * Cliente OpenAI-compatible para modelos LLM (LM Studio / Ollama / OpenRouter).
  */
 export class GemmaClient {
   /**
@@ -64,7 +72,7 @@ export class GemmaClient {
     const timer = setTimeout(() => controller.abort(), this.config.llmTimeoutMs);
     const endpoint = `${this.config.llmBaseUrl}/chat/completions`;
 
-    console.log(`\n========== [GEMMA REQUEST -> ${endpoint}] ==========`);
+    console.log(`\n========== [LLM REQUEST -> ${endpoint}] ==========`);
     console.log(`Model: ${this.config.llmModel} | Timeout: ${this.config.llmTimeoutMs}ms | Prompt chars: ${userPrompt.length}`);
     console.log('--- USER PROMPT ---\n' + userPrompt);
     console.log('====================================================\n');
@@ -79,6 +87,7 @@ export class GemmaClient {
         body: JSON.stringify({
           model: this.config.llmModel,
           temperature: 0.1,
+          ...(this.config.llmBaseUrl?.includes('openrouter.ai') ? { reasoning: { enabled: false } } : {}),
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             { role: 'user', content: userPrompt }
@@ -89,13 +98,13 @@ export class GemmaClient {
 
       if (!res.ok) {
         const errBody = await res.text().catch(() => '');
-        console.error(`[GEMMA HTTP ERROR ${res.status}]:`, errBody);
+        console.error(`[LLM HTTP ERROR ${res.status}]:`, errBody);
         throw new Error(`LLM HTTP ${res.status}: ${errBody.slice(0, 200)}`);
       }
 
       const data = await res.json();
       const content = data?.choices?.[0]?.message?.content || '';
-      console.log(`\n========== [GEMMA RAW RESPONSE] ==========`);
+      console.log(`\n========== [LLM RAW RESPONSE] ==========`);
       console.log(content);
       console.log('==========================================\n');
       return content;
@@ -164,7 +173,7 @@ ${JSON.stringify(compactCv)}`;
         };
       } catch (err) {
         lastError = err;
-        console.error(`[GemmaClient] Intento ${attempt + 1} fallido:`, err.message);
+        console.error(`[LLMClient] Intento ${attempt + 1} fallido:`, err.message);
         if (err.message.startsWith('Timeout')) {
           break;
         }
@@ -174,7 +183,7 @@ ${JSON.stringify(compactCv)}`;
     return {
       ok: false,
       cleanDescription,
-      error: lastError?.message || 'Error desconocido al evaluar con Gemma',
+      error: lastError?.message || 'Error desconocido al evaluar con IA',
       debug: {
         model: this.config.llmModel,
         endpoint: this.config.llmBaseUrl,

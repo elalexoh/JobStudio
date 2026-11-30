@@ -4,8 +4,14 @@
       <div class="app-header__brand">
         <div class="brand-icon">💼</div>
         <div class="brand-text">
-          <h1>Job Matcher Studio</h1>
-          <p>Búsqueda activa y scoring inteligente &bull; {{ store.config.candidateName }} ({{ store.config.candidateRole }})</p>
+          <div class="brand-title-row">
+            <h1>Job Matcher Studio</h1>
+            <span v-if="!store.localServerEnabled" class="demo-badge">Modo Demo Público</span>
+          </div>
+          <p v-if="store.config.candidateName">
+            Búsqueda activa y scoring inteligente &bull; {{ store.config.candidateName }}<span v-if="store.config.candidateRole"> ({{ store.config.candidateRole }})</span>
+          </p>
+          <p v-else>Búsqueda activa, scoring inteligente y asistente de postulación</p>
         </div>
       </div>
 
@@ -71,6 +77,26 @@ const store = useJobStore();
     }
 
     .brand-text {
+      .brand-title-row {
+        display: flex;
+        align-items: center;
+        gap: $spacing-sm;
+        flex-wrap: wrap;
+      }
+
+      .demo-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        background: rgba(56, 189, 248, 0.18);
+        color: #7dd3fc;
+        border: 1px solid rgba(125, 211, 252, 0.35);
+      }
+
       h1 {
         font-size: 1.5rem;
         font-weight: 700;

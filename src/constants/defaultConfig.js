@@ -1,12 +1,16 @@
 // -----------------------------------------------------------------------------
-// Configuración por defecto de Job Matcher Studio - Perfil de Frederick Gonzalez
+// Configuración por defecto de Job Matcher Studio (Sin PII hardcodeada)
 // -----------------------------------------------------------------------------
 
 export const DEFAULT_CONFIG = {
-  candidateName: 'Frederick Gonzalez',
-  candidateRole: 'Desarrollador Web Full Stack',
-  email: 'g7.alexander@gmail.com',
-  candidateCountry: 'Venezuela',
+  candidateName: '',
+  candidateRole: '',
+  email: '',
+  candidateCountry: '',
+  location: '',
+  portfolioUrl: '',
+  githubUrl: '',
+  linkedinUrl: '',
 
   // Fuentes de empleo activas (RemoteOK desactivado por defecto por redirigir a intermediarios de pago)
   enabledSources: {

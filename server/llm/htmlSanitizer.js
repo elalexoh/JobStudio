@@ -1,5 +1,5 @@
 /**
- * Convierte descripciones HTML sucias en texto plano estructurado para Gemma,
+ * Convierte descripciones HTML sucias en texto plano estructurado para el LLM,
  * reduciendo tokens y preservando listas y encabezados.
  */
 

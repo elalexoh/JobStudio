@@ -2,7 +2,7 @@
 // Generador Dinámico de Cartas de Presentación y Respuestas de Interés
 // -----------------------------------------------------------------------------
 
-import { PROFILE_KIT } from '../constants/profileKit.js';
+import { buildProfileKit } from '../constants/profileKit.js';
 
 export const SERVICE_LIMITS = {
   getonbrd: {
@@ -100,11 +100,13 @@ export function generateInterestReason(job, overrideCompany = null, lengthPreset
  * @param {object} job - Datos de la vacante.
  * @param {string} format - 'getonbrd' | 'short' | 'full'
  * @param {string} overrideCompany - Nombre de empresa manual opcional.
+ * @param {object} profileInput - Perfil/configuración del candidato.
  * @returns {string} - Texto adaptado dentro de los límites estrictos.
  */
-export function generateCoverLetter(job, format = 'getonbrd', overrideCompany = null) {
+export function generateCoverLetter(job, format = 'getonbrd', overrideCompany = null, profileInput = {}) {
   if (!job) return '';
 
+  const profile = profileInput?.hasAnyField !== undefined ? profileInput : buildProfileKit(profileInput);
   const isSpanish = job.language === 'es';
   const rawCompany = overrideCompany || job.company;
   const companyName = sanitizeCompanyName(rawCompany, isSpanish);
@@ -119,12 +121,38 @@ export function generateCoverLetter(job, format = 'getonbrd', overrideCompany = 
     ? cleanSkills.join(', ') 
     : (isSpanish ? 'Python, Vue.js, PHP y TypeScript' : 'Python, Vue.js, PHP, and TypeScript');
 
+  const displayName = profile.fullName || (isSpanish ? '[Tu Nombre]' : '[Your Name]');
+  const displayRole = profile.role || (isSpanish ? 'Desarrollador Web Full Stack' : 'Full Stack Web Developer');
+  const displayEmail = profile.email || '';
+  const locationPhraseEs = profile.location
+    ? `Radicado en ${profile.location}, cuento con disponibilidad inmediata en modalidad 100% remota.`
+    : 'Cuento con disponibilidad inmediata para colaborar en modalidad 100% remota.';
+  const locationPhraseEn = profile.location
+    ? `Based in ${profile.location}, I have full immediate availability for 100% remote collaboration across international time zones.`
+    : 'I have full immediate availability for 100% remote collaboration across international time zones.';
+
+  const linksList = [];
+  if (profile.portfolioUrl) linksList.push(`- ${isSpanish ? 'Portafolio' : 'Portfolio'}: ${profile.portfolioUrl}`);
+  if (profile.githubUrl) linksList.push(`- GitHub: ${profile.githubUrl}`);
+  if (profile.linkedinUrl) linksList.push(`- LinkedIn: ${profile.linkedinUrl}`);
+  const linksSection = linksList.length > 0
+    ? `\n${isSpanish ? 'Enlaces de contacto:' : 'Links:'}\n${linksList.join('\n')}\n`
+    : '';
+
+  const signatureLine = displayEmail ? `${displayName} | ${displayEmail}` : displayName;
+
   // 1. Formato Pitch Rápido (< 450 car.)
   if (format === 'short') {
+    const shortLinks = [
+      profile.portfolioUrl ? `${isSpanish ? 'Portafolio' : 'Portfolio'}: ${profile.portfolioUrl}` : '',
+      profile.githubUrl ? `GitHub: ${profile.githubUrl}` : ''
+    ].filter(Boolean).join(' | ');
+    const linksSuffix = shortLinks ? ` ${shortLinks}.` : '';
+
     if (isSpanish) {
-      return `Hola equipo de ${companyName}. Me postulo a ${title}. Cuento con experiencia sólida en ${skillsText}, creando soluciones web robustas y escalables. Disponible desde Caracas (remoto o presencial VE). Portafolio: ${PROFILE_KIT.portfolioUrl} | GitHub: ${PROFILE_KIT.githubUrl}. Saludos, ${PROFILE_KIT.fullName}.`;
+      return `Hola equipo de ${companyName}. Me postulo a ${title}. Cuento con experiencia sólida en ${skillsText}, creando soluciones web robustas y escalables.${linksSuffix} Saludos, ${displayName}.`;
     }
-    return `Hi ${companyName} team. Applying for ${title}. I have solid experience in ${skillsText}, building scalable and maintainable web applications. Available from Caracas (seamless remote). Portfolio: ${PROFILE_KIT.portfolioUrl} | GitHub: ${PROFILE_KIT.githubUrl}. Best, ${PROFILE_KIT.fullName}.`;
+    return `Hi ${companyName} team. Applying for ${title}. I have solid experience in ${skillsText}, building scalable and maintainable web applications.${linksSuffix} Best, ${displayName}.`;
   }
 
   // 2. Formato Get on Board (Calibrado en ~600 a 750 caracteres, muy por debajo de los 2000 máximos)
@@ -134,38 +162,28 @@ export function generateCoverLetter(job, format = 'getonbrd', overrideCompany = 
 
 Me postulo a la posición de ${title}. Me interesa sumarme a ${companyName} por su enfoque en la innovación tecnológica y el desarrollo de plataformas confiables y escalables.
 
-Como Desarrollador Web Full Stack con experiencia en ${skillsText}, me especializo en la construcción de APIs RESTful, diseño de arquitecturas robustas e interfaces reactivas y mantenibles.
+Como ${displayRole} con experiencia en ${skillsText}, me especializo en la construcción de APIs RESTful, diseño de arquitecturas robustas e interfaces reactivas y mantenibles.
 
-Radicado en Caracas, Venezuela, cuento con disponibilidad inmediata tanto en modalidad 100% remota como presencial o híbrida en Venezuela.
-
-Enlaces de contacto:
-- Portafolio: ${PROFILE_KIT.portfolioUrl}
-- GitHub: ${PROFILE_KIT.githubUrl}
-- LinkedIn: ${PROFILE_KIT.linkedinUrl}
-
+${locationPhraseEs}
+${linksSection}
 Quedo a su disposición para conversar en una entrevista técnica.
 
 Atentamente,
-${PROFILE_KIT.fullName} | ${PROFILE_KIT.email}`;
+${signatureLine}`;
     }
 
     return `Dear ${companyName} Hiring Team,
 
 I am writing to apply for the ${title} position. I am excited to join ${companyName} because of your commitment to technological innovation and building dependable platforms.
 
-As a Full Stack Web Developer skilled in ${skillsText}, I specialize in building robust RESTful APIs, scalable backend systems, and responsive user interfaces.
+As a ${displayRole} skilled in ${skillsText}, I specialize in building robust RESTful APIs, scalable backend systems, and responsive user interfaces.
 
-Based in Caracas, Venezuela, I have full immediate availability for 100% remote collaboration across international time zones.
-
-Links:
-- Portfolio: ${PROFILE_KIT.portfolioUrl}
-- GitHub: ${PROFILE_KIT.githubUrl}
-- LinkedIn: ${PROFILE_KIT.linkedinUrl}
-
+${locationPhraseEn}
+${linksSection}
 I look forward to discussing how my experience can benefit ${companyName}.
 
 Best regards,
-${PROFILE_KIT.fullName} | ${PROFILE_KIT.email}`;
+${signatureLine}`;
   }
 
   // 3. Formato Completo / Email extendido
@@ -175,21 +193,15 @@ ${PROFILE_KIT.fullName} | ${PROFILE_KIT.email}`;
 Le escribo con gran entusiasmo para presentar mi postulación a la posición de ${title}. 
 
 ¿Por qué me interesa formar parte de ${companyName}?
-Me motiva profundamente su enfoque en la digitalización, innovación y resolución de problemas a través de software de calidad. Como Desarrollador Web Full Stack con experiencia en ${skillsText}, veo en ${companyName} el entorno idóneo para sumar mi trayectoria técnica en arquitecturas escalables, APIs RESTful y diseño de interfaces reactivas y modernas.
+Me motiva profundamente su enfoque en la digitalización, innovación y resolución de problemas a través de software de calidad. Como ${displayRole} con experiencia en ${skillsText}, veo en ${companyName} el entorno idóneo para sumar mi trayectoria técnica en arquitecturas escalables, APIs RESTful y diseño de interfaces reactivas y modernas.
 
-Mi metodología de trabajo prioriza el código limpio, la mantenibilidad, el testing automatizado y la resolución ágil de requerimientos de negocio. Me encuentro radicado en Caracas, Venezuela, y cuento con disponibilidad total e inmediata tanto para trabajar en modalidad 100% remota con flexibilidad horaria como para esquema presencial o híbrido en Venezuela.
-
-Le invito cordialmente a consultar mis proyectos y código fuente en los siguientes enlaces:
-- Portafolio: ${PROFILE_KIT.portfolioUrl}
-- GitHub: ${PROFILE_KIT.githubUrl}
-- LinkedIn: ${PROFILE_KIT.linkedinUrl}
-
+Mi metodología de trabajo prioriza el código limpio, la mantenibilidad, el testing automatizado y la resolución ágil de requerimientos de negocio. ${locationPhraseEs}
+${linksSection}
 Agradezco de antemano el tiempo dedicado a revisar mi perfil y quedo a su entera disposición para coordinar una entrevista técnica.
 
 Atentamente,
-${PROFILE_KIT.fullName}
-${PROFILE_KIT.role}
-${PROFILE_KIT.email}`;
+${displayName}
+${displayRole}${displayEmail ? `\n${displayEmail}` : ''}`;
   }
 
   return `Dear Hiring Team at ${companyName},
@@ -197,19 +209,13 @@ ${PROFILE_KIT.email}`;
 I am writing to express my strong interest in the ${title} position. 
 
 Why am I interested in joining ${companyName}?
-I am genuinely excited about your commitment to building high-performance, modern software solutions. As a Full Stack Web Developer with solid hands-on experience in ${skillsText}, I am confident that my background in designing scalable backend architectures, testable APIs, and maintainable user interfaces can drive immediate value for ${companyName}.
+I am genuinely excited about your commitment to building high-performance, modern software solutions. As a ${displayRole} with solid hands-on experience in ${skillsText}, I am confident that my background in designing scalable backend architectures, testable APIs, and maintainable user interfaces can drive immediate value for ${companyName}.
 
-I take pride in following engineering best practices, Spec-Driven Development principles, and solving complex problems with pragmatism. I am based in Caracas, Venezuela, with seamless remote work infrastructure, fluent communication skills, and full availability to collaborate across global time zones.
-
-I welcome you to explore my work, live projects, and repositories:
-- Portfolio: ${PROFILE_KIT.portfolioUrl}
-- GitHub: ${PROFILE_KIT.githubUrl}
-- LinkedIn: ${PROFILE_KIT.linkedinUrl}
-
+I take pride in following engineering best practices, Spec-Driven Development principles, and solving complex problems with pragmatism. ${locationPhraseEn}
+${linksSection}
 Thank you for your time and consideration. I look forward to the opportunity to discuss how my skill set aligns with ${companyName}'s roadmap.
 
 Best regards,
-${PROFILE_KIT.fullName}
-${PROFILE_KIT.role}
-${PROFILE_KIT.email}`;
+${displayName}
+${displayRole}${displayEmail ? `\n${displayEmail}` : ''}`;
 }

@@ -14,6 +14,43 @@
       </header>
 
       <div class="modal-body">
+        <!-- Sección 0: Perfil y Datos de Contacto (Guardado en localStorage) -->
+        <section class="config-section">
+          <h3>👤 Tu Perfil y Datos de Contacto (Opcional)</h3>
+          <p class="help-text">Se guardan únicamente en tu navegador (localStorage) para rellenar el Asistente de Postulación y el Kit 1-Click.</p>
+
+          <div class="profile-grid">
+            <label class="profile-field">
+              <span>Nombre completo</span>
+              <input type="text" v-model="formConfig.candidateName" placeholder="Ej. Alex Rivera">
+            </label>
+            <label class="profile-field">
+              <span>Rol / Título</span>
+              <input type="text" v-model="formConfig.candidateRole" placeholder="Ej. Full Stack Developer">
+            </label>
+            <label class="profile-field">
+              <span>Email de contacto</span>
+              <input type="email" v-model="formConfig.email" placeholder="Ej. tu@correo.com">
+            </label>
+            <label class="profile-field">
+              <span>Ubicación / Disponibilidad</span>
+              <input type="text" v-model="formConfig.location" placeholder="Ej. Remoto (UTC-4)">
+            </label>
+            <label class="profile-field">
+              <span>Portafolio URL</span>
+              <input type="url" v-model="formConfig.portfolioUrl" placeholder="https://tu-portafolio.com">
+            </label>
+            <label class="profile-field">
+              <span>GitHub URL</span>
+              <input type="url" v-model="formConfig.githubUrl" placeholder="https://github.com/tu-usuario">
+            </label>
+            <label class="profile-field profile-field--full">
+              <span>LinkedIn URL</span>
+              <input type="url" v-model="formConfig.linkedinUrl" placeholder="https://linkedin.com/in/tu-perfil">
+            </label>
+          </div>
+        </section>
+
         <!-- Sección 1: Fuentes & Bolsas de Empleo Habilitadas -->
         <section class="config-section">
           <h3>📡 Bolsas de Empleo Conectadas</h3>
@@ -348,6 +385,36 @@ function handleReset() {
       font-size: 0.8125rem;
       color: $color-text-muted;
       margin-bottom: $spacing-sm;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .profile-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: $color-text-muted;
+
+      &--full {
+        grid-column: 1 / -1;
+      }
+
+      input {
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        border: 1px solid $color-border;
+        border-radius: $radius-sm;
+        outline: none;
+
+        &:focus {
+          border-color: $color-primary;
+        }
+      }
     }
 
     .toggle-row {

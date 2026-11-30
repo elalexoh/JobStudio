@@ -18,7 +18,7 @@ async function readJsonFile(filePath, fallback) {
 
 /**
  * Ejecuta la ingesta rápida y el pre-filtro determinista (<24h + red flags + stack).
- * No invoca a Gemma en lote; Gemma se ejecuta bajo demanda por vacante en el detalle.
+ * No invoca al LLM en lote; la IA se ejecuta bajo demanda por vacante en el detalle.
  */
 export async function runFullPipeline({ config, repository, fetchImpl = globalThis.fetch }) {
   const watchlist = await readJsonFile(path.join(config.dataDir, 'ats_watchlist.json'), {});
@@ -74,12 +74,12 @@ export async function evaluateSingleJobWithGemma({ jobId, config, repository, ge
 
   const llm = gemmaClient || new GemmaClient(config);
   const startMs = Date.now();
-  console.log(`[Gemma] Evaluando bajo demanda: ${job.title} @ ${job.company} (${config.llmBaseUrl})`);
+  console.log(`[LLM] Evaluando bajo demanda: ${job.title} @ ${job.company} (${config.llmModel} @ ${config.llmBaseUrl})`);
   const evalRes = await llm.evaluateJob(job, masterCv);
   const elapsedSec = ((Date.now() - startMs) / 1000).toFixed(1);
 
   if (!evalRes.ok) {
-    console.warn(`[Gemma] Falló en ${elapsedSec}s: ${evalRes.error}`);
+    console.warn(`[LLM] Falló en ${elapsedSec}s: ${evalRes.error}`);
     return repository.updateJobState(jobId, job.state || 'Scraped', {
       cleanDescription: evalRes.cleanDescription,
       llmError: evalRes.error,
@@ -87,17 +87,19 @@ export async function evaluateSingleJobWithGemma({ jobId, config, repository, ge
     });
   }
 
-  console.log(`[Gemma] Completado en ${elapsedSec}s -> Score: ${evalRes.analysis.score}% | Verdict: ${evalRes.analysis.remote_verdict}`);
+  console.log(`[LLM] Completado en ${elapsedSec}s -> Score: ${evalRes.analysis.score}% | Verdict: ${evalRes.analysis.remote_verdict}`);
 
   const analysis = evalRes.analysis;
   let nextState = 'Scored_by_Gemma';
   let cvPdfPath = job.cvPdfPath || null;
+  let cvPdfPaths = job.cvPdfPaths || null;
   let pdfError = null;
 
   if (analysis.score > config.minPdfScore && analysis.remote_verdict !== 'RESTRICTED') {
     try {
       const compiled = await compileCvPdf(masterCv, { ...job, gemmaAnalysis: analysis }, config.outputCvDir);
       cvPdfPath = compiled.publicUrl;
+      cvPdfPaths = { es: compiled.es.publicUrl, en: compiled.en.publicUrl };
       nextState = 'CV_Adapted';
     } catch (err) {
       pdfError = err.message;
@@ -112,6 +114,7 @@ export async function evaluateSingleJobWithGemma({ jobId, config, repository, ge
     matchPercentage: analysis.score,
     matchedSkills: analysis.matched_keywords,
     cvPdfPath,
+    cvPdfPaths,
     pdfError,
     llmError: null
   });

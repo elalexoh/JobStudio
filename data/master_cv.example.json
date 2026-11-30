@@ -1,0 +1,50 @@
+{
+  "basics": {
+    "name": "Your Name",
+    "title": "Full Stack Web Engineer",
+    "email": "you@example.com",
+    "phone": "+00 000 000 0000",
+    "location": "Remote (UTC-4)",
+    "links": {
+      "portfolio": "https://your-portfolio.example.com",
+      "linkedin": "https://linkedin.com/in/your-profile",
+      "github": "https://github.com/your-username"
+    }
+  },
+  "summary": "Summary of your professional experience and core stack.",
+  "skills": {
+    "Frontend": [
+      "TypeScript",
+      "JavaScript (ES6+)",
+      "Vue.js",
+      "HTML5",
+      "CSS3 / SCSS"
+    ],
+    "Backend & Databases": [
+      "Python (Flask, Django)",
+      "Node.js",
+      "RESTful APIs",
+      "SQL"
+    ],
+    "Architecture & Tooling": [
+      "Docker",
+      "Git",
+      "Automated Testing"
+    ]
+  },
+  "experience": [
+    {
+      "company": "Example Corp",
+      "role": "Full Stack Developer",
+      "startDate": "Jan 2023",
+      "endDate": "Present",
+      "location": "Remote",
+      "bullets": [
+        {
+          "text": "Designed and built scalable REST APIs and reactive frontend modules.",
+          "tags": ["python", "api", "backend", "frontend", "typescript"]
+        }
+      ]
+    }
+  ]
+}

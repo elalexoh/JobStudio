@@ -120,11 +120,13 @@ const server = http.createServer(async (req, res) => {
       const masterCvRaw = await fs.readFile(path.join(config.dataDir, 'master_cv.json'), 'utf-8');
       const masterCv = JSON.parse(masterCvRaw);
       const compiled = await compileCvPdf(masterCv, job, config.outputCvDir);
+      const cvPdfPaths = { es: compiled.es.publicUrl, en: compiled.en.publicUrl };
       const updated = await repository.updateJobState(jobId, 'CV_Adapted', {
         cvPdfPath: compiled.publicUrl,
+        cvPdfPaths,
         pdfError: null
       });
-      return sendJson(res, 200, { job: updated, pdfUrl: compiled.publicUrl });
+      return sendJson(res, 200, { job: updated, pdfUrl: compiled.publicUrl, pdfUrls: cvPdfPaths });
     }
 
     return sendJson(res, 404, { error: 'Endpoint no encontrado' });

@@ -4,6 +4,7 @@
 
 import { defineStore } from 'pinia';
 import { DEFAULT_CONFIG } from '../constants/defaultConfig.js';
+import { isLocalServerEnabled } from '../constants/runtimeMode.js';
 import { evaluateJobOffer } from '../services/scoringEngine.js';
 import { fetchGetOnBrdJobs } from '../services/getOnBrdAdapter.js';
 import { fetchRemoteOkJobs } from '../services/remoteOkAdapter.js';
@@ -64,6 +65,7 @@ export const useJobStore = defineStore('jobStore', {
     isEvaluatingGemma: false,
     gemmaStatusText: '',
     gemmaElapsedSec: 0,
+    localServerEnabled: isLocalServerEnabled(),
     localServerOnline: false,
     selectedJob: null,
     isDrawerOpen: false,
@@ -356,6 +358,10 @@ export const useJobStore = defineStore('jobStore', {
     },
 
     async syncFromLocalServer() {
+      if (!this.localServerEnabled) {
+        this.localServerOnline = false;
+        return false;
+      }
       try {
         const res = await fetch('/api/local/jobs');
         if (!res.ok) return false;
@@ -402,11 +408,11 @@ export const useJobStore = defineStore('jobStore', {
       if (!job?.id) return;
       this.isEvaluatingGemma = true;
       this.gemmaElapsedSec = 0;
-      this.gemmaStatusText = 'Enviando vacante y CV maestro a Gemma local...';
+      this.gemmaStatusText = 'Enviando vacante y CV maestro a la IA...';
       const timer = setInterval(() => {
         this.gemmaElapsedSec += 1;
         if (this.gemmaElapsedSec === 5) {
-          this.gemmaStatusText = 'Gemma está analizando requisitos, red flags y adaptando bullets...';
+          this.gemmaStatusText = 'La IA está analizando requisitos, red flags y adaptando bullets...';
         } else if (this.gemmaElapsedSec === 20) {
           this.gemmaStatusText = 'Generando respuesta JSON estructurada y compilando PDF...';
         }
@@ -435,18 +441,18 @@ export const useJobStore = defineStore('jobStore', {
           this.selectedJob = mapped;
         }
         if (mapped.llmError) {
-          this.gemmaStatusText = `Error de Gemma: ${mapped.llmError}`;
-          this.showToast(`Error de Gemma: ${mapped.llmError}`);
+          this.gemmaStatusText = `Error de IA: ${mapped.llmError}`;
+          this.showToast(`Error de IA: ${mapped.llmError}`);
         } else {
           this.gemmaStatusText = `Completado en ${this.gemmaElapsedSec}s (${mapped.score}% Match).`;
-          this.showToast(`Gemma completó el análisis (${mapped.score}% Match).`);
+          this.showToast(`La IA completó el análisis (${mapped.score}% Match).`);
         }
       } catch (err) {
         this.gemmaStatusText = `Fallo de conexión: ${err.message}`;
         if (this.selectedJob?.id === job.id) {
           this.selectedJob = { ...this.selectedJob, llmError: err.message };
         }
-        this.showToast(`Error evaluando con Gemma: ${err.message}`);
+        this.showToast(`Error evaluando con IA: ${err.message}`);
       } finally {
         clearInterval(timer);
         this.isEvaluatingGemma = false;

@@ -1,5 +1,5 @@
 /**
- * Compuerta determinista previa a Gemma:
+ * Compuerta determinista previa al LLM:
  * - Frescura estricta (< maxAgeHours, default 24h)
  * - Red flags geográficos/legales en title, location, countries y description
  * - Normalización de URL canónica y deduplicación

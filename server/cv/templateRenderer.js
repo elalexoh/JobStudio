@@ -1,6 +1,6 @@
 /**
  * Renderiza un HTML monocromático de 1 sola columna optimizado para parsers ATS
- * combinando data/master_cv.json con cv_adaptation de Gemma (sin alucinaciones).
+ * combinando data/master_cv.json con cv_adaptation de la IA (sin alucinaciones).
  */
 
 function escapeHtml(str = '') {
